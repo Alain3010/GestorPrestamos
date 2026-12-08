@@ -1,0 +1,5 @@
+target/
+materiales.json
+.classpath
+.project
+.settings/
