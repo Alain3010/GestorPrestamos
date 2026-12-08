@@ -1,0 +1,43 @@
+name: GestorPrestamos CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile, test and package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build application and fat JAR
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: Verify fat JAR exists and includes Jackson
+        run: |
+          test -f target/GestorPrestamos-1.0-all.jar
+          ls -lh target/GestorPrestamos-1.0-all.jar
+          unzip -l target/GestorPrestamos-1.0-all.jar | grep com/fasterxml/jackson/databind/ObjectMapper.class
+
+      - name: Upload fat JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: GestorPrestamos-1.0-fat-jar
+          path: target/GestorPrestamos-1.0-all.jar
+          if-no-files-found: error
+          retention-days: 7
